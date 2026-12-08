@@ -403,7 +403,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
           <div class="metro-sub">uderzeń / min</div>
           <div class="metro-bpm-btns">
             <button class="metro-bpm-btn active" id="btn100" onclick="setMetroBpm(100)">100</button>
-            <button class="metro-bpm-btn"         id="btn120" onclick="setMetroBpm(120)">120</button>
+            <button class="metro-bpm-btn"        id="btn110" onclick="setMetroBpm(110)">110</button>
+            <button class="metro-bpm-btn"        id="btn120" onclick="setMetroBpm(120)">120</button>
           </div>
         </div>
       </div>
@@ -626,6 +627,7 @@ function setMetroBpm(bpm){
   S.metroBpm=bpm;
   document.getElementById('metroBpmDisplay').textContent=bpm;
   document.getElementById('btn100').classList.toggle('active',bpm===100);
+  document.getElementById('btn110').classList.toggle('active',bpm===110);
   document.getElementById('btn120').classList.toggle('active',bpm===120);
   // jeśli metronom gra, zresetuj harmonogram z nowym tempem
   if(S.metroActive){metroStop();metroStart();}
