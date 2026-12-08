@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wsparcie Dyspozytora Medycznego</title>
+<style>
+/* ═══ MOTYWY ═══════════════════════════════════════════════ */
+:root{
+  --bg:#0E1116;
+  --panel:#1A1F27;
+  --border:#2A313B;
+  --text:#E6EAF0;
+  --text2:#9AA5B4;
+  --accent:#4FA3A5;
+  --warn:#D9A441;
+  --warn-bg:rgba(217,164,65,0.09);
+  --green:#4CAF50;
+  --key-bg:#22283A;
+  --key-border:#3A4255;
+  --modal-bg:rgba(0,0,0,0.72);
+}
+[data-theme=light]{
+  --bg:#EEF0F4;
+  --panel:#FFFFFF;
+  --border:#D0D7E2;
+  --text:#1A1F27;
+  --text2:#5A6878;
+  --accent:#2E7D7F;
+  --warn:#9A6C06;
+  --warn-bg:rgba(154,108,6,0.08);
+  --green:#2E7D32;
+  --key-bg:#E8ECF2;
+  --key-border:#BEC8D4;
+  --modal-bg:rgba(0,0,0,0.5);
+}
+
+/* ═══ RESET ════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  display:flex;flex-direction:column;
+  background:var(--bg);color:var(--text);
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  font-size:13px;line-height:1.3;
+  transition:background .2s,color .2s;
+}
+button{cursor:pointer;border:none;background:none;color:inherit;font:inherit}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* ═══ TOPBAR ════════════════════════════════════════════════ */
+.topbar{
+  flex:0 0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 18px;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+  border-top:3px solid var(--accent);
+  gap:12px;
+}
+.topbar-title{
+  font-size:13px;font-weight:700;letter-spacing:.10em;
+  color:var(--accent);text-transform:uppercase;
+  display:flex;align-items:center;gap:8px;
+}
+.topbar-title::before{
+  content:'';display:inline-block;
+  width:8px;height:8px;border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 0 2px rgba(79,163,165,0.25);
+}
+.topbar-actions{display:flex;gap:8px}
+.btn-sm{
+  display:flex;align-items:center;gap:5px;
+  padding:5px 12px;border-radius:5px;
+  border:1px solid var(--border);background:var(--key-bg);
+  font-size:12px;color:var(--text2);
+  transition:border-color .15s,color .15s;
+}
+.btn-sm:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ═══ MAIN GRID ══════════════════════════════════════════════ */
+.main{
+  flex:1 1 0;
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) 380px;
+  grid-template-rows:minmax(0,1fr) auto;
+  grid-template-areas:
+    "stoper cycle right"
+    "metro  slot  right";
+  gap:12px;
+  padding:10px 16px;
+  min-height:0;
+}
+
+/* LEWA CZĘŚĆ — elementy układane bezpośrednio w siatce */
+.left-col{display:contents}
+.left-col > .card-stoper{grid-area:stoper;min-height:0;justify-content:center}
+.left-col > .card-cycle{grid-area:cycle;min-height:0;justify-content:center}
+.left-col > .card-metro{grid-area:metro;min-height:0}
+.left-col > .card-slot{grid-area:slot;min-height:0}
+
+/* PRAWA KOLUMNA */
+.right-col{
+  grid-area:right;
+  display:flex;flex-direction:column;
+  gap:10px;min-height:0;
+}
+
+/* ═══ KAFEL ════════════════════════════════════════════════ */
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-left:3px solid var(--border);
+  border-radius:9px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:8px;
+  transition:border-color .2s,background .2s;
+}
+.card-label{
+  font-size:10px;font-weight:700;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--text2);
+  margin-bottom:1px;
+}
+
+/* ═══ STOPER ════════════════════════════════════════════════ */
+.card-stoper{flex:0 0 auto;border-left:3px solid var(--accent)}
+.stoper-digits{
+  font-size:clamp(80px,13vw,128px);
+  font-weight:700;line-height:1;
+  font-variant-numeric:tabular-nums;
+  font-family:'Courier New',Courier,monospace;
+  letter-spacing:-3px;
+  color:var(--text);
+}
+.stoper-digits.running{color:var(--accent)}
+.stoper-digits.done   {color:var(--warn)}
+.stoper-bar-wrap{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:2px}
+.stoper-bar{height:100%;width:0%;background:var(--accent);border-radius:3px;transition:width .05s linear}
+.stoper-bar.done{background:var(--warn)}
+
+/* ═══ LICZNIK 2 MIN ══════════════════════════════════════════ */
+.card-cycle{flex:0 0 auto}
+.cycle-row{display:flex;align-items:center;gap:12px}
+.cycle-digits{
+  font-size:40px;font-weight:700;line-height:1;
+  font-variant-numeric:tabular-nums;
+  font-family:'Courier New',Courier,monospace;
+  color:var(--text2);
+}
+.cycle-digits.running{color:var(--accent)}
+.cycle-digits.warning{color:var(--warn)}
+.cycle-digits.done{color:var(--green)}
+.btn-cycle{
+  width:42px;height:42px;border-radius:50%;
+  border:2px solid var(--border);background:var(--key-bg);
+  font-size:18px;color:var(--text2);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  transition:border-color .15s,color .15s,background .15s;
+}
+.btn-cycle:hover{border-color:var(--accent);color:var(--accent)}
+.btn-cycle.active{border-color:var(--accent);background:rgba(79,163,165,0.14);color:var(--accent)}
+.cycle-bar-wrap{height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.cycle-bar{height:100%;width:0%;background:var(--accent);border-radius:2px;transition:width .1s linear}
+.cycle-bar.warning{background:var(--warn)}
+
+/* ═══ METRONOM ════════════════════════════════════════════════ */
+.card-metro{flex:0 0 auto}
+.metro-row{display:flex;align-items:center;gap:14px}
+.metro-dot{
+  width:22px;height:22px;border-radius:50%;
+  background:var(--border);flex-shrink:0;
+  transition:transform .08s ease-out;
+}
+.metro-dot.active{background:var(--accent)}
+.metro-dot.beat{transform:scale(1.35)}
+.metro-bpm{font-size:26px;font-weight:700;font-family:monospace;line-height:1}
+.metro-sub{font-size:11px;color:var(--text2)}
+
+/* SLOT */
+.card-slot{
+  flex:1 1 0;min-height:0;
+  border:1px dashed var(--border);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+}
+.slot-txt{font-size:11px;color:var(--text2);text-align:center;letter-spacing:.08em}
+
+/* ═══ RKO ══════════════════════════════════════════════════ */
+.card-rko{flex:0 0 auto}
+.card-rko.active{border-left:3px solid var(--accent)}
+.rko-idle{font-size:12px;color:var(--text2);padding:4px 0}
+.rko-active{display:none}
+.card-rko.active .rko-idle{display:none}
+.card-rko.active .rko-active{display:block}
+.rko-start-time{
+  font-size:40px;font-weight:700;line-height:1;
+  font-variant-numeric:tabular-nums;
+  font-family:'Courier New',Courier,monospace;
+  color:var(--accent);
+  margin:3px 0;
+  letter-spacing:-1px;
+}
+.rko-elapsed{
+  font-size:20px;font-weight:600;line-height:1;
+  font-variant-numeric:tabular-nums;
+  font-family:'Courier New',Courier,monospace;
+  color:var(--text2);
+  margin-top:6px;
+}
+
+/* ═══ AED ══════════════════════════════════════════════════ */
+.card-aed{flex:0 0 auto;display:none}
+.card-aed.show-standby{display:flex;border-left:3px solid var(--warn);background:var(--warn-bg);border-color:var(--warn)}
+.card-aed.show-deployed{display:flex;border-left:3px solid var(--border)}
+.aed-standby,.aed-deployed{display:none}
+.card-aed.show-standby .aed-standby{display:block}
+.card-aed.show-deployed .aed-deployed{display:block}
+.aed-standby-txt{font-size:13px;color:var(--warn);font-weight:600;margin-bottom:2px}
+.aed-hint{font-size:11px;color:var(--text2)}
+.aed-time{
+  font-size:32px;font-weight:700;line-height:1;
+  font-variant-numeric:tabular-nums;
+  font-family:'Courier New',Courier,monospace;
+  color:var(--warn);margin:2px 0;
+}
+
+/* ═══ DEFIBRYLACJA ════════════════════════════════════════════ */
+.card-defib{flex:1 1 0;min-height:0}
+.defib-scroll{
+  flex:1 1 0;overflow-y:auto;
+  display:flex;flex-direction:column;gap:5px;
+  min-height:0;max-height:100%;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+}
+.defib-empty{font-size:12px;color:var(--text2);padding:4px 0}
+.defib-entry{
+  display:flex;align-items:center;gap:10px;
+  padding:7px 10px;
+  background:var(--key-bg);
+  border-radius:6px;border:1px solid var(--border);
+}
+.defib-nr{
+  display:flex;align-items:center;justify-content:center;
+  min-width:28px;height:28px;border-radius:50%;
+  background:var(--accent);color:var(--bg);
+  font-size:12px;font-weight:700;flex-shrink:0;
+}
+.defib-time{
+  font-size:18px;font-weight:600;
+  font-variant-numeric:tabular-nums;
+  font-family:'Courier New',Courier,monospace;
+  color:var(--text);
+}
+
+/* ═══ BOTTOMBAR ════════════════════════════════════════════ */
+.bottombar{
+  flex:0 0 auto;
+  padding:5px 18px;
+  background:var(--panel);border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+}
+.hint{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)}
+.kbd{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:24px;padding:1px 5px;
+  border:1px solid var(--key-border);border-radius:3px;
+  background:var(--key-bg);
+  font-size:10px;font-weight:500;color:var(--text);font-family:monospace;
+}
+
+/* ═══ TOAST ═════════════════════════════════════════════════ */
+.toast{
+  position:fixed;bottom:50px;left:50%;
+  transform:translateX(-50%) translateY(16px);
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:7px;padding:8px 18px;
+  font-size:12px;color:var(--text);
+  opacity:0;transition:opacity .18s,transform .18s;
+  pointer-events:none;z-index:300;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ═══ MODALS ════════════════════════════════════════════════ */
+.modal-overlay{
+  display:none;position:fixed;inset:0;
+  background:var(--modal-bg);
+  z-index:200;align-items:center;justify-content:center;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:11px;width:min(620px,94vw);max-height:88vh;
+  overflow-y:auto;padding:24px;
+  display:flex;flex-direction:column;gap:18px;
+}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between}
+.modal-hdr-title{font-size:15px;font-weight:600}
+.btn-close{
+  width:30px;height:30px;border-radius:50%;
+  border:1px solid var(--border);background:var(--key-bg);
+  font-size:16px;line-height:1;color:var(--text2);
+  display:flex;align-items:center;justify-content:center;
+}
+.btn-close:hover{border-color:var(--accent);color:var(--accent)}
+.modal-sec-title{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text2);margin-bottom:6px}
+table.binds{width:100%;border-collapse:collapse}
+table.binds th{text-align:left;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);padding:0 8px 7px;border-bottom:1px solid var(--border)}
+table.binds td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+table.binds tr:last-child td{border-bottom:none}
+.ba{font-size:12px;color:var(--text)}
+.bd{font-size:11px;color:var(--text2)}
+.btn-bind{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 9px;border:1px solid var(--border);
+  border-radius:4px;background:var(--key-bg);
+  font-size:11px;font-family:monospace;color:var(--text);
+  min-width:54px;justify-content:center;
+  transition:border-color .15s;
+}
+.btn-bind:hover{border-color:var(--accent)}
+.btn-bind.listening{border-color:var(--accent);background:rgba(79,163,165,0.12);color:var(--accent);animation:blink .6s infinite}
+@keyframes blink{0%,100%{border-color:var(--accent)}50%{border-color:var(--border)}}
+.vol-row{display:flex;align-items:center;gap:10px}
+.vol-lbl{font-size:12px;color:var(--text);min-width:72px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:var(--border);flex:1;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid var(--panel);cursor:pointer}
+.vol-val{font-size:11px;color:var(--text2);min-width:28px;text-align:right}
+.modal-ftr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:4px;border-top:1px solid var(--border)}
+.btn-primary{padding:7px 18px;border-radius:5px;border:1px solid var(--accent);background:rgba(79,163,165,0.14);color:var(--accent);font-size:12px;font-weight:600;transition:background .15s}
+.btn-primary:hover{background:rgba(79,163,165,0.26)}
+.btn-secondary{padding:7px 18px;border-radius:5px;border:1px solid var(--border);background:var(--key-bg);color:var(--text2);font-size:12px;transition:border-color .15s,color .15s}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+
+/* CONFIRM MODAL */
+.modal-confirm{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:10px;padding:26px;
+  max-width:340px;width:90vw;
+  display:flex;flex-direction:column;gap:14px;
+}
+.modal-confirm p{font-size:13px;line-height:1.6}
+.confirm-actions{display:flex;gap:10px;justify-content:flex-end}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-title">Wsparcie Dyspozytora Medycznego</div>
+  <div class="topbar-actions">
+    <button class="btn-sm" id="btnTheme">◐ Motyw</button>
+    <button class="btn-sm" id="btnSettings">⚙ Ustawienia</button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- LEWA KOLUMNA -->
+  <div class="left-col">
+
+    <!-- STOPER -->
+    <div class="card card-stoper">
+      <div class="card-label">Stoper 10 s</div>
+      <div class="stoper-digits" id="stoperDigits" aria-live="polite">0.0</div>
+      <div class="stoper-bar-wrap"><div class="stoper-bar" id="stoperBar"></div></div>
+      <div style="font-size:11px;color:var(--text2)" id="hintStoper">— start / stop</div>
+    </div>
+
+    <!-- LICZNIK 2 MIN -->
+    <div class="card card-cycle">
+      <div class="card-label">Cykl RKO — 2 min</div>
+      <div class="cycle-row">
+        <button class="btn-cycle" id="btnCycle">▶</button>
+        <div>
+          <div class="cycle-digits" id="cycleDigits" aria-live="polite">02:00</div>
+          <div style="font-size:10px;color:var(--text2);margin-top:2px">czas cyklu</div>
+        </div>
+      </div>
+      <div class="cycle-bar-wrap"><div class="cycle-bar" id="cycleBar"></div></div>
+      <div style="font-size:11px;color:var(--text2)" id="hintCycle">przycisk lub <span class="kbd" id="kbdCycle">C</span> — start / reset</div>
+    </div>
+
+    <!-- METRONOM -->
+    <div class="card card-metro">
+      <div class="card-label">Metronom</div>
+      <div class="metro-row">
+        <div class="metro-dot" id="metroDot"></div>
+        <div>
+          <div class="metro-bpm">120</div>
+          <div class="metro-sub">uderzeń / min</div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--text2)" id="hintMetro"><span class="kbd" id="kbdMetro">M</span> — start / stop</div>
+    </div>
+
+    <!-- SLOT -->
+    <div class="card-slot">
+      <div class="slot-txt">MIEJSCE NA KOLEJNE MODUŁY</div>
+    </div>
+
+  </div><!-- /left-col -->
+
+  <!-- PRAWA KOLUMNA -->
+  <div class="right-col">
+
+    <!-- RKO -->
+    <div class="card card-rko" id="cardRko">
+      <div class="card-label">RKO</div>
+      <div class="rko-idle" id="rkoIdle">
+        Sesja nieaktywna — naciśnij <span class="kbd" id="kbdEnter">Enter</span> aby rozpocząć
+      </div>
+      <div class="rko-active" id="rkoActive">
+        <div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2)">Godzina rozpoczęcia</div>
+        <div class="rko-start-time" id="rkoStartTime" aria-live="polite">--:--:--</div>
+        <div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);margin-top:6px">Czas trwania</div>
+        <div class="rko-elapsed" id="rkoElapsed" aria-live="polite">00:00</div>
+      </div>
+    </div>
+
+    <!-- AED -->
+    <div class="card card-aed" id="cardAed">
+      <div class="card-label">AED</div>
+      <div class="aed-standby">
+        <div class="aed-standby-txt">Wdroż AED</div>
+        <div class="aed-hint" id="hintAed">Naciśnij <span class="kbd" id="kbdAed">/</span> aby zatwierdzić wdrożenie</div>
+      </div>
+      <div class="aed-deployed">
+        <div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2)">Wdrożone</div>
+        <div class="aed-time" id="aedTime" aria-live="polite">--:--:--</div>
+      </div>
+    </div>
+
+    <!-- DEFIBRYLACJA -->
+    <div class="card card-defib">
+      <div class="card-label">Defibrylacja</div>
+      <div class="defib-scroll" id="defibList">
+        <div class="defib-empty" id="defibEmpty">Brak defibrylacji</div>
+      </div>
+    </div>
+
+  </div><!-- /right-col -->
+
+</div><!-- /main -->
+
+<!-- BOTTOMBAR -->
+<footer class="bottombar" id="bottombar"></footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL USTAWIEŃ -->
+<div class="modal-overlay" id="modalSettings">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-hdr-title">⚙ Ustawienia</span>
+      <button class="btn-close" id="btnCloseSettings">✕</button>
+    </div>
+    <div>
+      <div class="modal-sec-title">Przypisanie klawiszy</div>
+      <table class="binds"><thead><tr><th>Akcja</th><th>Klawisz</th></tr></thead><tbody id="bindsTbody"></tbody></table>
+    </div>
+    <div>
+      <div class="modal-sec-title">Dźwięk</div>
+      <div class="vol-row">
+        <span class="vol-lbl">Metronom</span>
+        <input type="range" id="volMetro" min="0" max="100" value="20" step="1">
+        <span class="vol-val" id="volMetroVal">20%</span>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn-secondary" id="btnResetBinds">↺ Przywróć domyślne</button>
+      <button class="btn-primary" id="btnCloseSettings2">Zamknij</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RESET POTWIERDZENIE -->
+<div class="modal-overlay" id="modalConfirm">
+  <div class="modal-confirm">
+    <strong style="font-size:14px;">Reset sesji?</strong>
+    <p>Zostaną wyczyszczone: RKO, AED, defibrylacja, stoper i licznik cyklu. Metronom zostanie zatrzymany.</p>
+    <div style="font-size:11px;color:var(--text2)"><span class="kbd">Enter</span> — potwierdź &nbsp;&nbsp; <span class="kbd">Esc</span> — anuluj</div>
+    <div class="confirm-actions">
+      <button class="btn-secondary" id="btnConfirmNo">Anuluj</button>
+      <button class="btn-primary" id="btnConfirmYes">Tak, resetuj</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══ DOMYŚLNE BINDY ══════════════════════════════════════════ */
+const DEFAULT_BINDS={
+  stoper:{ code:'Space',  label:'Spacja', action:'Stoper 10 s',       desc:'Start / stop stopera — ocena oddechu 10 s' },
+  rko:   { code:'Enter',  label:'Enter',  action:'RKO / Defibrylacja',desc:'Start RKO, każde kolejne naciśnięcie = defibrylacja' },
+  aed:   { code:'Slash',  label:'/',      action:'AED',               desc:'Zatwierdź wdrożenie AED (jednorazowo)' },
+  metro: { code:'KeyM',   label:'M',      action:'Metronom',          desc:'Start / stop metronomu 120/min' },
+  cycle: { code:'KeyC',   label:'C',      action:'Licznik cyklu 2 min',desc:'Start / reset licznika cyklu RKO' },
+  reset: { code:'Escape', label:'Esc',    action:'Reset sesji',       desc:'Wyczyść sesję (z potwierdzeniem)' },
+  theme: { code:'KeyT',   label:'T',      action:'Motyw',             desc:'Przełącz jasny / ciemny motyw' },
+};
+
+/* ═══ STAN ════════════════════════════════════════════════════ */
+const S={
+  stoperRunning:false, stoperStart:0, stoperElapsed:0, stoperRaf:null,
+  rkoActive:false, rkoStartTime:null, rkoRaf:null,
+  defibCount:0,
+  aedDone:false,
+  metroActive:false, metroCtx:null, metroNext:0, metroTimer:null, metroVol:0.20,
+  cycleRunning:false, cycleStart:0, cycleRaf:null, CYCLE_MS:120000,
+  binds:{}, theme:'dark',
+  confirmOpen:false,
+};
+
+/* ═══ UTILS ══════════════════════════════════════════════════ */
+const pad=n=>String(Math.floor(n)).padStart(2,'0');
+const timeNow=()=>{const d=new Date();return`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;};
+const elapsed=ms=>{const s=Math.floor(ms/1000);return`${pad(Math.floor(s/60))}:${pad(s%60)}`;};
+function showToast(msg,dur=2200){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._tid);t._tid=setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+/* ═══ STOPER 10 s ════════════════════════════════════════════ */
+const STOPER_MS=10000;
+const $sd=document.getElementById('stoperDigits');
+const $sb=document.getElementById('stoperBar');
+function stoperRender(el){
+  const s=Math.min(el,STOPER_MS);
+  $sd.textContent=(s/1000).toFixed(1);
+  $sb.style.width=(s/STOPER_MS*100)+'%';
+  const done=s>=STOPER_MS;
+  $sd.className='stoper-digits'+(S.stoperRunning&&!done?' running':done?' done':'');
+  $sb.className='stoper-bar'+(done?' done':'');
+}
+function stoperTick(){
+  if(!S.stoperRunning)return;
+  const el=performance.now()-S.stoperStart;
+  stoperRender(el);
+  if(el>=STOPER_MS){S.stoperRunning=false;stoperRender(STOPER_MS);return;}
+  S.stoperRaf=requestAnimationFrame(stoperTick);
+}
+function stoperToggle(){
+  if(!S.stoperRunning){
+    S.stoperStart=performance.now();S.stoperRunning=true;
+    S.stoperRaf=requestAnimationFrame(stoperTick);
+  }else{
+    cancelAnimationFrame(S.stoperRaf);
+    S.stoperElapsed=performance.now()-S.stoperStart;
+    S.stoperRunning=false;stoperRender(S.stoperElapsed);
+  }
+}
+function stoperReset(){cancelAnimationFrame(S.stoperRaf);S.stoperRunning=false;S.stoperElapsed=0;stoperRender(0);}
+
+/* ═══ RKO ════════════════════════════════════════════════════ */
+const $cardRko=document.getElementById('cardRko');
+const $rkoStartTime=document.getElementById('rkoStartTime');
+const $rkoElapsed=document.getElementById('rkoElapsed');
+function rkoTick(){if(!S.rkoActive)return;$rkoElapsed.textContent=elapsed(Date.now()-S.rkoStartTime);S.rkoRaf=requestAnimationFrame(rkoTick);}
+function rkoStart(){
+  S.rkoActive=true;S.rkoStartTime=Date.now();
+  $rkoStartTime.textContent=timeNow();$rkoElapsed.textContent='00:00';
+  $cardRko.classList.add('active');
+  document.getElementById('cardAed').className='card card-aed show-standby';
+  S.rkoRaf=requestAnimationFrame(rkoTick);
+  showToast('RKO rozpoczęte');
+}
+
+/* ═══ DEFIBRYLACJA ═══════════════════════════════════════════ */
+const $defibList=document.getElementById('defibList');
+const $defibEmpty=document.getElementById('defibEmpty');
+function defibAdd(){
+  if(!S.rkoActive){showToast('Najpierw uruchom RKO');return;}
+  S.defibCount++;
+  const nr=S.defibCount;const t=timeNow();
+  $defibEmpty.style.display='none';
+  const e=document.createElement('div');
+  e.className='defib-entry';
+  e.innerHTML=`<div class="defib-nr">${String(nr).padStart(2,'0')}</div><div class="defib-time">${t}</div>`;
+  $defibList.insertBefore(e,$defibList.firstChild);
+  showToast(`Defibrylacja #${String(nr).padStart(2,'0')} — ${t}`);
+}
+
+/* ═══ AED ════════════════════════════════════════════════════ */
+function aedDeploy(){
+  if(!S.rkoActive){showToast('Najpierw uruchom RKO');return;}
+  if(S.aedDone){showToast('AED już wdrożone');return;}
+  S.aedDone=true;
+  const t=timeNow();
+  document.getElementById('aedTime').textContent=t;
+  document.getElementById('cardAed').className='card card-aed show-deployed';
+  showToast(`AED wdrożone — ${t}`);
+}
+
+/* ENTER — podwójna rola */
+function handleEnter(){S.rkoActive?defibAdd():rkoStart();}
+
+/* ═══ METRONOM ════════════════════════════════════════════════ */
+const $dot=document.getElementById('metroDot');
+function metroCtx(){if(!S.metroCtx)S.metroCtx=new(window.AudioContext||window.webkitAudioContext)();return S.metroCtx;}
+function metroBeat(when){
+  const ctx=metroCtx();
+  const g=ctx.createGain();g.gain.setValueAtTime(S.metroVol,when);g.gain.exponentialRampToValueAtTime(0.0001,when+0.04);g.connect(ctx.destination);
+  const o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime(1200,when);o.connect(g);o.start(when);o.stop(when+0.05);
+  const delay=Math.max(0,(when-ctx.currentTime)*1000);
+  setTimeout(()=>{$dot.classList.add('beat');setTimeout(()=>$dot.classList.remove('beat'),120);},delay);
+}
+function metroSchedule(){
+  if(!S.metroActive)return;
+  const ctx=metroCtx();const iv=60/120;const la=0.1;
+  while(S.metroNext<ctx.currentTime+la){metroBeat(S.metroNext);S.metroNext+=iv;}
+  S.metroTimer=setTimeout(metroSchedule,50);
+}
+function metroStart(){const ctx=metroCtx();if(ctx.state==='suspended')ctx.resume();S.metroNext=ctx.currentTime+0.05;S.metroActive=true;$dot.classList.add('active');metroSchedule();}
+function metroStop(){S.metroActive=false;clearTimeout(S.metroTimer);$dot.classList.remove('active','beat');}
+function metroToggle(){S.metroActive?metroStop():metroStart();}
+
+/* ═══ LICZNIK 2 MIN ══════════════════════════════════════════ */
+const $cd=document.getElementById('cycleDigits');
+const $cb=document.getElementById('cycleBar');
+const $btnCycle=document.getElementById('btnCycle');
+function cycleTick(){
+  if(!S.cycleRunning)return;
+  const el=Date.now()-S.cycleStart;
+  const rem=Math.max(0,S.CYCLE_MS-el);
+  const pct=((S.CYCLE_MS-rem)/S.CYCLE_MS*100);
+  const s=Math.ceil(rem/1000);
+  $cd.textContent=`${pad(Math.floor(s/60))}:${pad(s%60)}`;
+  $cb.style.width=pct+'%';
+  const warn=rem<20000;
+  $cd.className='cycle-digits'+(rem<=0?' done':warn?' warning':' running');
+  $cb.className='cycle-bar'+(warn?' warning':'');
+  if(rem<=0){S.cycleRunning=false;$cd.textContent='00:00';$btnCycle.textContent='▶';$btnCycle.classList.remove('active');showToast('Cykl 2 min — zmień zespół!',4000);return;}
+  S.cycleRaf=requestAnimationFrame(cycleTick);
+}
+function cycleToggle(){
+  if(!S.cycleRunning){
+    S.cycleStart=Date.now();S.cycleRunning=true;
+    $btnCycle.textContent='■';$btnCycle.classList.add('active');
+    S.cycleRaf=requestAnimationFrame(cycleTick);
+  }else{
+    cancelAnimationFrame(S.cycleRaf);S.cycleRunning=false;
+    $cd.textContent='02:00';$cd.className='cycle-digits';
+    $cb.style.width='0%';$cb.className='cycle-bar';
+    $btnCycle.textContent='▶';$btnCycle.classList.remove('active');
+  }
+}
+$btnCycle.addEventListener('click',cycleToggle);
+
+/* ═══ RESET SESJI ════════════════════════════════════════════ */
+function resetAll(){
+  stoperReset();
+  cancelAnimationFrame(S.rkoRaf);S.rkoActive=false;S.rkoStartTime=null;
+  $rkoStartTime.textContent='--:--:--';$rkoElapsed.textContent='00:00';
+  $cardRko.classList.remove('active');
+  S.aedDone=false;document.getElementById('cardAed').className='card card-aed';document.getElementById('aedTime').textContent='--:--:--';
+  S.defibCount=0;$defibList.innerHTML='';$defibList.appendChild($defibEmpty);$defibEmpty.style.display='';
+  metroStop();
+  cancelAnimationFrame(S.cycleRaf);S.cycleRunning=false;
+  $cd.textContent='02:00';$cd.className='cycle-digits';$cb.style.width='0%';$cb.className='cycle-bar';
+  $btnCycle.textContent='▶';$btnCycle.classList.remove('active');
+  showToast('Sesja zresetowana');
+}
+
+/* ═══ MOTYW ══════════════════════════════════════════════════ */
+function applyTheme(t){
+  S.theme=t;document.documentElement.dataset.theme=t==='light'?'light':'';
+  localStorage.setItem('pd_theme',t);
+  document.getElementById('btnTheme').textContent=t==='light'?'◑ Motyw':'◐ Motyw';
+}
+function toggleTheme(){applyTheme(S.theme==='dark'?'light':'dark');}
+document.getElementById('btnTheme').addEventListener('click',toggleTheme);
+
+/* ═══ BINDY ══════════════════════════════════════════════════ */
+function loadBinds(){
+  try{const s=JSON.parse(localStorage.getItem('pd_binds')||'null');if(s){S.binds=s;return;}}catch(e){}
+  resetBinds(false);
+}
+function resetBinds(save=true){
+  S.binds={};
+  for(const[k,v]of Object.entries(DEFAULT_BINDS))S.binds[k]={code:v.code,label:v.label};
+  if(save){localStorage.setItem('pd_binds',JSON.stringify(S.binds));showToast('Bindy przywrócone');}
+}
+function saveBinds(){localStorage.setItem('pd_binds',JSON.stringify(S.binds));}
+function getLabel(k){return S.binds[k]?.label||DEFAULT_BINDS[k]?.label||'?';}
+
+/* ═══ RENDEROWANIE PODPOWIEDZI ════════════════════════════════ */
+function renderHints(){
+  const bb=document.getElementById('bottombar');
+  const defs=[
+    {key:'stoper',text:'Stoper'},{key:'rko',text:'RKO/Defib'},
+    {key:'aed',text:'AED'},{key:'metro',text:'Metronom'},
+    {key:'cycle',text:'Cykl'},{key:'reset',text:'Reset'},{key:'theme',text:'Motyw'},
+  ];
+  bb.innerHTML=defs.map(d=>`<div class="hint"><span class="kbd">${getLabel(d.key)}</span><span>${d.text}</span></div>`).join('');
+  document.getElementById('hintStoper').innerHTML=`<span class="kbd">${getLabel('stoper')}</span> — start / stop (ocena oddechu 10 s)`;
+  document.getElementById('rkoIdle').innerHTML=`Sesja nieaktywna — naciśnij <span class="kbd">${getLabel('rko')}</span> aby rozpocząć`;
+  document.getElementById('hintAed').innerHTML=`Naciśnij <span class="kbd">${getLabel('aed')}</span> aby zatwierdzić wdrożenie`;
+  document.getElementById('hintMetro').innerHTML=`<span class="kbd">${getLabel('metro')}</span> — start / stop`;
+  document.getElementById('hintCycle').innerHTML=`przycisk lub <span class="kbd">${getLabel('cycle')}</span> — start / reset`;
+  const kbdCycle=document.getElementById('kbdCycle');if(kbdCycle)kbdCycle.textContent=getLabel('cycle');
+  const kbdMetro=document.getElementById('kbdMetro');if(kbdMetro)kbdMetro.textContent=getLabel('metro');
+  const kbdAed=document.getElementById('kbdAed');if(kbdAed)kbdAed.textContent=getLabel('aed');
+  const kbdEnter=document.getElementById('kbdEnter');if(kbdEnter)kbdEnter.textContent=getLabel('rko');
+}
+
+/* ═══ USTAWIENIA — TABLICA BINDÓW ═══════════════════════════ */
+let listeningFor=null;
+function renderBindsTable(){
+  const tbody=document.getElementById('bindsTbody');tbody.innerHTML='';
+  for(const[k,def]of Object.entries(DEFAULT_BINDS)){
+    const cur=S.binds[k]||def;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><div class="ba">${def.action}</div><div class="bd">${def.desc}</div></td>
+      <td style="width:90px"><button class="btn-bind" data-action="${k}">${cur.label}</button></td>`;
+    tbody.appendChild(tr);
+  }
+  tbody.querySelectorAll('.btn-bind').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      if(listeningFor){
+        const old=tbody.querySelector(`.btn-bind[data-action="${listeningFor}"]`);
+        if(old){old.classList.remove('listening');old.textContent=getLabel(listeningFor);}
+      }
+      listeningFor=btn.dataset.action;btn.classList.add('listening');btn.textContent='…';
+    });
+  });
+}
+function cancelListen(){
+  if(!listeningFor)return;
+  const tbody=document.getElementById('bindsTbody');
+  const btn=tbody.querySelector(`.btn-bind[data-action="${listeningFor}"]`);
+  if(btn){btn.classList.remove('listening');btn.textContent=getLabel(listeningFor);}
+  listeningFor=null;
+}
+
+/* ═══ OBSŁUGA KLAWIATURY ══════════════════════════════════════ */
+document.addEventListener('keydown',e=>{
+  /* przechwytywanie nowego klawisza */
+  if(listeningFor!==null){
+    e.preventDefault();
+    if(e.code==='Escape'){cancelListen();return;}
+    const collision=Object.entries(S.binds).find(([k,v])=>k!==listeningFor&&v.code===e.code);
+    if(collision){showToast(`Klawisz zajęty: ${DEFAULT_BINDS[collision[0]]?.action}`);cancelListen();return;}
+    const label=e.key===' '?'Spacja':e.key.length===1?e.key.toUpperCase():e.code;
+    S.binds[listeningFor]={code:e.code,label};saveBinds();renderBindsTable();renderHints();listeningFor=null;showToast(`Klawisz zapisany: ${label}`);
+    return;
+  }
+  if(e.repeat)return;
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+
+  /* modal potwierdzenia — Enter potwierdza, Esc anuluje */
+  if(S.confirmOpen){
+    if(e.code==='Enter'){e.preventDefault();document.getElementById('modalConfirm').classList.remove('open');S.confirmOpen=false;resetAll();return;}
+    if(e.code==='Escape'){e.preventDefault();document.getElementById('modalConfirm').classList.remove('open');S.confirmOpen=false;return;}
+    return;
+  }
+
+  /* modal ustawień — Esc zamyka */
+  if(document.getElementById('modalSettings').classList.contains('open')){
+    if(e.code==='Escape'){closeSettings();return;}
+    return;
+  }
+
+  const code=e.code;
+  if(code===S.binds.stoper?.code){e.preventDefault();stoperToggle();return;}
+  if(code===S.binds.rko?.code){e.preventDefault();handleEnter();return;}
+  if(code===S.binds.aed?.code){e.preventDefault();aedDeploy();return;}
+  if(code===S.binds.metro?.code){e.preventDefault();metroToggle();return;}
+  if(code===S.binds.cycle?.code){e.preventDefault();cycleToggle();return;}
+  if(code===S.binds.theme?.code){e.preventDefault();toggleTheme();return;}
+  if(code===S.binds.reset?.code){e.preventDefault();document.getElementById('modalConfirm').classList.add('open');S.confirmOpen=true;return;}
+});
+
+/* ═══ MODAL USTAWIEŃ ════════════════════════════════════════ */
+const $modalSettings=document.getElementById('modalSettings');
+function openSettings(){cancelListen();renderBindsTable();$modalSettings.classList.add('open');}
+function closeSettings(){cancelListen();$modalSettings.classList.remove('open');}
+document.getElementById('btnSettings').addEventListener('click',openSettings);
+document.getElementById('btnCloseSettings').addEventListener('click',closeSettings);
+document.getElementById('btnCloseSettings2').addEventListener('click',closeSettings);
+document.getElementById('btnResetBinds').addEventListener('click',()=>{resetBinds(true);renderBindsTable();renderHints();});
+$modalSettings.addEventListener('click',e=>{if(e.target===$modalSettings)closeSettings();});
+
+const $vol=document.getElementById('volMetro');const $volVal=document.getElementById('volMetroVal');
+$vol.addEventListener('input',()=>{S.metroVol=$vol.value/100;$volVal.textContent=$vol.value+'%';localStorage.setItem('pd_metro_vol',$vol.value);});
+
+/* ═══ MODAL POTWIERDZENIA ════════════════════════════════════ */
+const $modalConfirm=document.getElementById('modalConfirm');
+document.getElementById('btnConfirmNo').addEventListener('click',()=>{$modalConfirm.classList.remove('open');S.confirmOpen=false;});
+document.getElementById('btnConfirmYes').addEventListener('click',()=>{$modalConfirm.classList.remove('open');S.confirmOpen=false;resetAll();});
+$modalConfirm.addEventListener('click',e=>{if(e.target===$modalConfirm){$modalConfirm.classList.remove('open');S.confirmOpen=false;}});
+
+/* ═══ INIT ════════════════════════════════════════════════════ */
+(function init(){
+  loadBinds();
+  applyTheme(localStorage.getItem('pd_theme')||'dark');
+  const sv=localStorage.getItem('pd_metro_vol');
+  if(sv!==null){$vol.value=sv;S.metroVol=sv/100;$volVal.textContent=sv+'%';}
+  renderHints();
+  stoperRender(0);
+})();
+</script>
+</body>
+</html>
