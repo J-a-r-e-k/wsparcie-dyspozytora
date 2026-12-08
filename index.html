@@ -817,6 +817,15 @@ document.getElementById('btnConfirmNo').addEventListener('click',()=>{$modalConf
 document.getElementById('btnConfirmYes').addEventListener('click',()=>{$modalConfirm.classList.remove('open');S.confirmOpen=false;resetAll();});
 $modalConfirm.addEventListener('click',e=>{if(e.target===$modalConfirm){$modalConfirm.classList.remove('open');S.confirmOpen=false;}});
 
+/* ═══ BLOKADA ODŚWIEŻENIA ═══════════════════════════════════ */
+window.addEventListener('beforeunload',function(e){
+  if(S.rkoActive||S.stoperRunning||S.cycleRunning){
+    e.preventDefault();
+    e.returnValue='Trwa aktywna sesja RKO. Czy na pewno chcesz opuścić stronę?';
+    return e.returnValue;
+  }
+});
+
 /* ═══ INIT ════════════════════════════════════════════════════ */
 (function init(){
   loadBinds();
