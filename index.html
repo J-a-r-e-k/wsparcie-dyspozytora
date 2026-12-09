@@ -422,7 +422,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
 
   /* defibrylacja */
   .m-defib-btn{min-height:50px;flex:0 0 auto}
-  #defibList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-content:start}
+  #defibList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-content:end}
   .defib-empty{grid-column:1/-1}
   .defib-entry{padding:6px 8px;gap:8px;justify-content:flex-start}
   .defib-nr{min-width:26px;height:26px;font-size:12px}
@@ -714,8 +714,7 @@ function stoperToggle(){
 function stoperBeep(){
   if(!S.stoperBeep)return;
   try{
-    const ctx=new(window.AudioContext||window.webkitAudioContext)();
-    /* Miękki dzwonek (triangle) — C5 + G5, zupełnie inny charakter niż klik metronomu */
+    const ctx=getAudioCtx();
     const t=ctx.currentTime;
     /* Pojedynczy ping — A5 (880 Hz), fala trójkątna, miękkie wygasanie */
     const g=ctx.createGain();
@@ -726,7 +725,6 @@ function stoperBeep(){
     const o=ctx.createOscillator();o.type='triangle';
     o.frequency.setValueAtTime(880,t);
     o.connect(g);o.start(t);o.stop(t+0.72);
-    setTimeout(()=>ctx.close(),900);
   }catch(e){}
 }
 function stoperReset(){cancelAnimationFrame(S.stoperRaf);S.stoperRunning=false;S.stoperElapsed=0;stoperRender(0);}
@@ -756,7 +754,9 @@ function defibAdd(){
   const e=document.createElement('div');
   e.className='defib-entry';
   e.innerHTML=`<div class="defib-nr">${String(nr).padStart(2,'0')}</div><div class="defib-time">${t}</div>`;
-  $defibList.insertBefore(e,$defibList.firstChild);
+  $defibList.appendChild(e);
+  /* Przewiń do ostatniego wpisu */
+  $defibList.scrollTop=$defibList.scrollHeight;
   showToast(`Defibrylacja #${String(nr).padStart(2,'0')} — ${t}`);
 }
 
@@ -776,7 +776,13 @@ function handleEnter(){S.rkoActive?defibAdd():rkoStart();}
 
 /* ═══ METRONOM ════════════════════════════════════════════════ */
 const $dot=document.getElementById('metroDot');
-function metroCtx(){if(!S.metroCtx)S.metroCtx=new(window.AudioContext||window.webkitAudioContext)();return S.metroCtx;}
+function getAudioCtx(){
+  if(!S.metroCtx)S.metroCtx=new(window.AudioContext||window.webkitAudioContext)();
+  /* iOS Safari zawiesza kontekst — wznawiamy przy każdej akcji dźwiękowej */
+  if(S.metroCtx.state==='suspended')S.metroCtx.resume();
+  return S.metroCtx;
+}
+function metroCtx(){return getAudioCtx();}
 function metroBeat(when){
   const ctx=metroCtx();
   const g=ctx.createGain();g.gain.setValueAtTime(S.metroVol,when);g.gain.exponentialRampToValueAtTime(0.0001,when+0.04);g.connect(ctx.destination);
