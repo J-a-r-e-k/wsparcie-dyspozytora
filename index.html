@@ -202,6 +202,16 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-r
 }
 .slot-txt{font-size:11px;color:var(--text2);text-align:center;letter-spacing:.08em}
 
+/* ═══ STAZA ═════════════════════════════════════════════════ */
+.left-col > .card-staza{grid-area:slot;min-height:0;cursor:pointer;-webkit-user-select:none;user-select:none}
+.card-staza.has{border-left:3px solid var(--warn)}
+.staza-rows{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.staza-row{display:flex;align-items:baseline;gap:6px}
+.staza-nr{font-size:12px;font-weight:700;color:var(--text2)}
+.staza-t{font-size:24px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;font-family:'Courier New',Courier,monospace;color:var(--text2)}
+.staza-row.set .staza-t{color:var(--warn)}
+.staza-hint{font-size:11px;color:var(--text2)}
+
 /* ═══ RKO ══════════════════════════════════════════════════ */
 .card-rko{flex:0 0 auto}
 .card-rko.active{border-left:3px solid var(--accent)}
@@ -370,7 +380,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
   body{font-size:13px;-webkit-tap-highlight-color:transparent}
   button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
   .m-only{display:flex}
-  .bottombar,.card-slot,.d-hint,#hintStoper,#hintMetro,#hintCycle,.aed-hint,.rko-idle{display:none!important}
+  .bottombar,.card-slot,.card-staza,.d-hint,#hintStoper,#hintMetro,#hintCycle,.aed-hint,.rko-idle{display:none!important}
 
   .topbar{padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top));gap:6px}
   .topbar-title{font-size:10px;letter-spacing:.06em;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -390,12 +400,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
   .m-pair{display:flex;flex-direction:row;gap:7px;flex:0 0 auto}
   .m-pair-ra{order:2}
   .card-defib{order:3;flex:1 1 0;min-height:0}
-  .m-pair-mc{order:4}
+  .card-mstaza{order:4;flex:0 0 auto}
+  .m-pair-mc{order:5}
   .m-pair > .card{flex:1 1 0;min-width:0}
 
   /* stoper — cyferki na całą szerokość, duże */
   .stoper-digits{
-    font-size:clamp(64px,20vw,96px);letter-spacing:-3px;
+    font-size:clamp(56px,17vw,84px);letter-spacing:-3px;
     display:block;width:100%;text-align:center;
   }
   .stoper-bar-wrap{margin-top:0}
@@ -409,7 +420,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
   .m-big.on{background:var(--accent);color:var(--bg)}
   .m-big.warn{border-color:var(--warn);background:var(--warn-bg);color:var(--warn)}
 
-  /* RKO */
   .m-rko-btn{min-height:50px;font-size:15px;letter-spacing:.03em}
   .card-rko.active .m-rko-btn{display:none}
   .rko-active{display:none}
@@ -419,6 +429,19 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
   .rko-elapsed{font-size:clamp(14px,4.2vw,17px);margin-top:1px}
   .m-rko-l > div:first-child,.m-rko-r > div:first-child{margin-top:0!important}
   .m-rko-r{text-align:right}
+
+  /* STAZA (telefon) */
+  .card-mstaza{cursor:pointer;-webkit-user-select:none;user-select:none}
+  .card-mstaza:active{opacity:.85}
+  .card-mstaza .m-staza-btn{min-height:50px;font-size:15px;letter-spacing:.06em}
+  .mstaza-set{display:none;flex-direction:row;width:100%;gap:8px}
+  .card-mstaza.has .m-staza-btn{display:none}
+  .card-mstaza.has .mstaza-set{display:flex}
+  .card-mstaza.has{border-left:3px solid var(--warn)}
+  .mstaza-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px}
+  .mstaza-col .mstaza-nr{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);font-weight:700}
+  .mstaza-col .mstaza-t{font-size:clamp(18px,5.5vw,22px);font-weight:700;line-height:1;letter-spacing:-.5px;color:var(--text2);font-variant-numeric:tabular-nums;font-family:'Courier New',Courier,monospace}
+  .mstaza-col.set .mstaza-t{color:var(--warn)}
 
   /* AED */
   .card-aed.show-standby .m-aed-btn{display:flex}
@@ -537,8 +560,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
     </div>
     </div><!-- /m-pair-mc -->
 
-    <!-- SLOT -->
-    <div class="card-slot">
+    <!-- STAZA (desktop) -->
+    <div class="card card-staza" id="cardStaza">
+      <div class="card-label">Staza</div>
+      <div class="staza-rows">
+        <div class="staza-row" id="stazaRow1"><span class="staza-nr">1.</span><span class="staza-t" id="stazaT1">--:--:--</span></div>
+        <div class="staza-row" id="stazaRow2"><span class="staza-nr">2.</span><span class="staza-t" id="stazaT2">--:--:--</span></div>
+      </div>
+      <div class="staza-hint" id="hintStaza"><span class="kbd">S</span> — zapisz godzinę założenia</div>
     </div>
 
   </div><!-- /left-col -->
@@ -565,7 +594,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
         </div>
       </div>
     </div>
-
     <!-- AED -->
     <div class="card card-aed" id="cardAed">
       <div class="card-label">AED</div>
@@ -587,6 +615,22 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
       <button class="m-only m-big m-defib-btn" id="mDefibBtn">+ WYŁADOWANIE</button>
       <div class="defib-scroll" id="defibList">
         <div class="defib-empty" id="defibEmpty">Brak defibrylacji</div>
+      </div>
+    </div>
+
+    <!-- STAZA (telefon) -->
+    <div class="card card-mstaza m-only" id="cardMStaza">
+      <div class="card-label">Staza</div>
+      <button class="m-big warn m-staza-btn" id="mStazaBtn">STAZA</button>
+      <div class="mstaza-set">
+        <div class="mstaza-col" id="mstazaCol1">
+          <div class="mstaza-nr">1.</div>
+          <div class="mstaza-t" id="mStazaT1">--:--:--</div>
+        </div>
+        <div class="mstaza-col" id="mstazaCol2">
+          <div class="mstaza-nr">2.</div>
+          <div class="mstaza-t" id="mStazaT2">--:--:--</div>
+        </div>
       </div>
     </div>
 
@@ -665,6 +709,7 @@ const DEFAULT_BINDS={
   metro: { code:'KeyM',   label:'M',      action:'Metronom',          desc:'Start / stop metronomu 120/min' },
   cycle: { code:'KeyC',   label:'C',      action:'Licznik cyklu 2 min',desc:'Start / reset licznika cyklu RKO' },
   reset: { code:'Escape', label:'Esc',    action:'Reset sesji',       desc:'Wyczyść sesję (z potwierdzeniem)' },
+  staza: { code:'KeyS',   label:'S',      action:'Staza',             desc:'Godzina założenia stazy (1. i 2.)' },
   theme: { code:'KeyT',   label:'T',      action:'Motyw',             desc:'Przełącz jasny / ciemny motyw' },
 };
 
@@ -674,6 +719,7 @@ const S={
   rkoActive:false, rkoStartTime:null, rkoRaf:null,
   defibCount:0,
   aedDone:false,
+  stazaCount:0,
   metroActive:false, metroCtx:null, metroNext:0, metroTimer:null, metroVol:0.20, metroBpm:100,
   cycleRunning:false, cycleStart:0, cycleRaf:null, CYCLE_MS:120000,
   binds:{}, theme:'dark',
@@ -779,6 +825,31 @@ function aedDeploy(){
   showToast(`AED wdrożone — ${t}`);
 }
 
+/* ═══ STAZA ══════════════════════════════════════════════════ */
+function stazaAdd(){
+  if(S.stazaCount>=2){showToast('Zapisano już 2 stazy');return;}
+  S.stazaCount++;
+  const n=S.stazaCount,t=timeNow();
+  document.getElementById('stazaT'+n).textContent=t;
+  document.getElementById('stazaRow'+n).classList.add('set');
+  document.getElementById('cardStaza').classList.add('has');
+  const mc=document.getElementById('cardMStaza');mc.classList.add('has');
+  document.getElementById('mStazaT'+n).textContent=t;
+  document.getElementById('mstazaCol'+n).classList.add('set');
+  showToast(`Staza ${n}. — ${t}`);
+}
+function stazaReset(){
+  S.stazaCount=0;
+  for(const n of[1,2]){document.getElementById('stazaT'+n).textContent='--:--:--';document.getElementById('stazaRow'+n).classList.remove('set');}
+  document.getElementById('cardStaza').classList.remove('has');
+  document.getElementById('cardMStaza').classList.remove('has');
+  document.getElementById('mStazaT1').textContent='--:--:--';
+  document.getElementById('mStazaT2').textContent='--:--:--';
+  document.getElementById('mstazaCol1').classList.remove('set');
+  document.getElementById('mstazaCol2').classList.remove('set');
+}
+document.getElementById('cardStaza').addEventListener('click',stazaAdd);
+
 /* ENTER — podwójna rola */
 function handleEnter(){S.rkoActive?defibAdd():rkoStart();}
 
@@ -857,6 +928,7 @@ function resetAll(){
   $cardRko.classList.remove('active');
   S.aedDone=false;document.getElementById('cardAed').className='card card-aed';document.getElementById('aedTime').textContent='--:--:--';
   S.defibCount=0;$defibList.innerHTML='';$defibList.appendChild($defibEmpty);$defibEmpty.style.display='';
+  stazaReset();
   metroStop();
   cancelAnimationFrame(S.cycleRaf);S.cycleRunning=false;
   $cd.textContent='02:00';$cd.className='cycle-digits';$cb.style.width='0%';$cb.className='cycle-bar';
@@ -875,7 +947,7 @@ document.getElementById('btnTheme').addEventListener('click',toggleTheme);
 
 /* ═══ BINDY ══════════════════════════════════════════════════ */
 function loadBinds(){
-  try{const s=JSON.parse(localStorage.getItem('pd_binds')||'null');if(s){S.binds=s;return;}}catch(e){}
+  try{const s=JSON.parse(localStorage.getItem('pd_binds')||'null');if(s){S.binds=s;for(const[k,v]of Object.entries(DEFAULT_BINDS))if(!S.binds[k]&&!Object.values(S.binds).some(b=>b.code===v.code))S.binds[k]={code:v.code,label:v.label};return;}}catch(e){}
   resetBinds(false);
 }
 function resetBinds(save=true){
@@ -892,13 +964,14 @@ function renderHints(){
   const defs=[
     {key:'stoper',text:'Stoper'},{key:'rko',text:'RKO/Defib'},
     {key:'aed',text:'AED'},{key:'metro',text:'Metronom'},
-    {key:'cycle',text:'Cykl'},{key:'reset',text:'Reset'},{key:'theme',text:'Motyw'},
+    {key:'cycle',text:'Cykl'},{key:'staza',text:'Staza'},{key:'reset',text:'Reset'},{key:'theme',text:'Motyw'},
   ];
   bb.innerHTML=defs.map(d=>`<div class="hint"><span class="kbd">${getLabel(d.key)}</span><span>${d.text}</span></div>`).join('');
   document.getElementById('hintStoper').innerHTML=`<span class="kbd">${getLabel('stoper')}</span> — start / stop (ocena oddechu 10 s)`;
   document.getElementById('rkoIdle').innerHTML=`Sesja nieaktywna — naciśnij <span class="kbd">${getLabel('rko')}</span> aby rozpocząć`;
   document.getElementById('hintAed').innerHTML=`Naciśnij <span class="kbd">${getLabel('aed')}</span> aby zatwierdzić wdrożenie`;
   document.getElementById('hintMetro').innerHTML=`<span class="kbd">${getLabel('metro')}</span> — start / stop`;
+  document.getElementById('hintStaza').innerHTML=`<span class="kbd">${getLabel('staza')}</span> — zapisz godzinę założenia`;
   document.getElementById('hintCycle').innerHTML=`przycisk lub <span class="kbd">${getLabel('cycle')}</span> — start / reset`;
   const kbdCycle=document.getElementById('kbdCycle');if(kbdCycle)kbdCycle.textContent=getLabel('cycle');
   const kbdMetro=document.getElementById('kbdMetro');if(kbdMetro)kbdMetro.textContent=getLabel('metro');
@@ -969,6 +1042,7 @@ document.addEventListener('keydown',e=>{
   if(code===S.binds.aed?.code){e.preventDefault();aedDeploy();return;}
   if(code===S.binds.metro?.code){e.preventDefault();metroToggle();return;}
   if(code===S.binds.cycle?.code){e.preventDefault();cycleToggle();return;}
+  if(code===S.binds.staza?.code){e.preventDefault();stazaAdd();return;}
   if(code===S.binds.theme?.code){e.preventDefault();toggleTheme();return;}
   if(code===S.binds.reset?.code){e.preventDefault();document.getElementById('modalConfirm').classList.add('open');S.confirmOpen=true;return;}
 });
@@ -1014,6 +1088,8 @@ window.addEventListener('beforeunload',function(e){
   /* przyciski mobilne */
   tap('mRkoBtn',()=>{if(!S.rkoActive)rkoStart();});
   tap('mAedBtn',aedDeploy);
+  document.getElementById('cardMStaza').addEventListener('click',e=>{e.preventDefault();stazaAdd();});
+
   tap('mDefibBtn',defibAdd);
   tap('mMetroBtn',metroToggle);
   tap('mResetBtn',()=>{$('modalConfirm').classList.add('open');S.confirmOpen=true;});
