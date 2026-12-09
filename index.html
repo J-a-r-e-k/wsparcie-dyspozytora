@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Wsparcie Dyspozytora Medycznego</title>
 <style>
 /* ═══ MOTYWY ═══════════════════════════════════════════════ */
@@ -96,8 +96,9 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-r
 /* LEWA CZĘŚĆ — elementy układane bezpośrednio w siatce */
 .left-col{display:contents}
 .left-col > .card-stoper{grid-area:stoper;min-height:0;justify-content:center}
-.left-col > .card-cycle{grid-area:cycle;min-height:0;justify-content:center}
-.left-col > .card-metro{grid-area:metro;min-height:0}
+.left-col > .card-cycle,.left-col > .m-pair > .card-cycle{grid-area:cycle;min-height:0;justify-content:center}
+.left-col > .card-metro,.left-col > .m-pair > .card-metro{grid-area:metro;min-height:0}
+.m-pair{display:contents}
 .left-col > .card-slot{grid-area:slot;min-height:0}
 
 /* PRAWA KOLUMNA */
@@ -352,6 +353,116 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
 ::-webkit-scrollbar{width:5px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ═══ WERSJA MOBILNA (desktop bez zmian) ═══════════════════════ */
+.m-only{display:none}
+@media (max-width:768px){
+  html,body{height:100%;height:100dvh;overscroll-behavior:none}
+  body{font-size:13px;-webkit-tap-highlight-color:transparent}
+  button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+  .m-only{display:flex}
+  .bottombar,.card-slot,.d-hint,#hintStoper,#hintMetro,#hintCycle,.aed-hint,.rko-idle{display:none!important}
+
+  .topbar{padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top));gap:6px}
+  .topbar-title{font-size:10px;letter-spacing:.06em;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar-actions{gap:5px;flex-shrink:0}
+  .btn-sm{padding:6px 9px;font-size:12px;min-height:34px}
+  .m-txt{display:none}
+
+  .main{display:flex;flex-direction:column;gap:7px;padding:7px 9px;padding-bottom:max(7px,env(safe-area-inset-bottom));overflow:hidden}
+  .left-col,.right-col{display:contents}
+  .card{padding:8px 11px;gap:5px;border-radius:8px}
+  .card-label{font-size:9px}
+
+  /* kolejność */
+  .card-stoper{order:1;flex:0 0 auto;cursor:pointer;-webkit-user-select:none;user-select:none}
+  .card-stoper:active{opacity:.85}
+  .card-stoper:has(.stoper-digits.running){border-left-color:var(--accent)}
+  .m-pair{display:flex;flex-direction:row;gap:7px;flex:0 0 auto}
+  .m-pair-ra{order:2}
+  .card-defib{order:3;flex:1 1 0;min-height:0}
+  .m-pair-mc{order:4}
+  .m-pair > .card{flex:1 1 0;min-width:0}
+
+  /* stoper — cyferki na całą szerokość, duże */
+  .stoper-digits{
+    font-size:clamp(64px,20vw,96px);letter-spacing:-3px;
+    display:block;width:100%;text-align:center;
+  }
+  .stoper-bar-wrap{margin-top:0}
+  .m-big{
+    flex:1;min-height:52px;border-radius:9px;
+    font-size:18px;font-weight:800;letter-spacing:.08em;
+    border:2px solid var(--accent);background:rgba(79,163,165,0.14);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .m-big:active{transform:scale(.98)}
+  .m-big.on{background:var(--accent);color:var(--bg)}
+  .m-big.warn{border-color:var(--warn);background:var(--warn-bg);color:var(--warn)}
+
+  /* RKO */
+  .m-rko-btn{min-height:50px;font-size:15px;letter-spacing:.03em}
+  .card-rko.active .m-rko-btn{display:none}
+  .rko-active{display:none}
+  .card-rko.active .rko-active{display:flex;align-items:flex-end;justify-content:space-between;gap:4px}
+  .rko-active div[style]{font-size:8px!important;letter-spacing:.04em!important}
+  .rko-start-time{font-size:clamp(17px,5.4vw,22px);margin:1px 0;letter-spacing:-.5px}
+  .rko-elapsed{font-size:clamp(14px,4.2vw,17px);margin-top:1px}
+  .m-rko-l > div:first-child,.m-rko-r > div:first-child{margin-top:0!important}
+  .m-rko-r{text-align:right}
+
+  /* AED */
+  .card-aed.show-standby .m-aed-btn{display:flex}
+  .card-aed.show-deployed .m-aed-btn{display:none}
+  .card-aed.show-standby .aed-standby{display:none}
+  .m-aed-btn{min-height:50px;font-size:15px;letter-spacing:.03em}
+  .aed-time{font-size:clamp(17px,5.4vw,22px);letter-spacing:-.5px}
+  .card-aed.show-deployed .aed-deployed{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+  .aed-deployed div[style]{font-size:8px!important}
+
+  /* defibrylacja */
+  .m-defib-btn{min-height:50px;flex:0 0 auto}
+  #defibList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-content:start}
+  .defib-empty{grid-column:1/-1}
+  .defib-entry{padding:6px 8px;gap:8px;justify-content:flex-start}
+  .defib-nr{min-width:26px;height:26px;font-size:12px}
+  .defib-time{font-size:clamp(19px,6vw,24px);font-weight:700;letter-spacing:-.5px}
+
+  /* metronom */
+  .metro-dot,.metro-bpm,.metro-sub{display:none!important}
+  .metro-row{flex-direction:column-reverse;gap:5px;align-items:stretch}
+  .metro-row > div:nth-child(2){min-width:0}
+  .metro-bpm-btns{margin-top:0;display:flex;gap:3px}
+  .metro-bpm-btn{flex:1;min-width:0;min-height:34px;font-size:13px;padding:0}
+  .m-metro-btn{flex:0 0 auto;width:100%;min-height:46px;font-size:14px;letter-spacing:.03em}
+
+  /* cykl 2 min — inline, cyfry są tappable */
+  .card-cycle{border-left-color:var(--border)}
+  .card-cycle.m-active{border-left-color:var(--accent)}
+  .card-cycle{cursor:pointer;-webkit-user-select:none;user-select:none}
+  .card-cycle:active{opacity:.85}
+  .cycle-row{justify-content:center}
+  .cycle-row > div{width:100%;text-align:center}
+  .cycle-row > div > div:last-child{display:none}
+  .btn-cycle{display:none!important}
+  .card-cycle{justify-content:center}
+  .cycle-digits{font-size:clamp(34px,11vw,46px);text-align:center;line-height:1}
+  .m-tip{justify-content:center;font-size:10px;color:var(--text2);margin-top:-1px}
+  .cycle-bar-wrap{height:4px}
+
+  .toast{top:calc(52px + env(safe-area-inset-top));bottom:auto;white-space:normal;max-width:90vw;text-align:center}
+  .modal{padding:16px;max-height:90dvh}
+}
+@media (max-width:768px) and (max-height:700px){
+  .stoper-digits{font-size:clamp(52px,16vw,72px)}
+  .m-big{min-height:42px}
+  .m-metro-btn{min-height:40px}
+  .metro-bpm-btn{min-height:30px}
+  .cycle-digits{font-size:32px}
+  .m-pair{gap:5px}
+  .card{padding:6px 10px}
+  .main{gap:5px}
+}
 </style>
 </head>
 <body>
@@ -361,7 +472,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
   <div class="topbar-title">Wsparcie Dyspozytora Medycznego</div>
   <div class="topbar-actions">
     <button class="btn-sm" id="btnTheme">◐ Motyw</button>
-    <button class="btn-sm" id="btnSettings">⚙ Ustawienia</button>
+    <button class="btn-sm" id="btnSettings">⚙<span class="m-txt"> Ustawienia</span></button>
+    <button class="btn-sm m-only" id="mResetBtn">⟲ Reset</button>
   </div>
 </header>
 
@@ -377,22 +489,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
       <div class="stoper-digits" id="stoperDigits" aria-live="polite">0.0</div>
       <div class="stoper-bar-wrap"><div class="stoper-bar" id="stoperBar"></div></div>
       <div style="font-size:11px;color:var(--text2)" id="hintStoper">— start / stop</div>
+      <div class="m-only m-tip">dotknij licznik — start / stop</div>
     </div>
 
-    <!-- LICZNIK 2 MIN -->
-    <div class="card card-cycle">
-      <div class="card-label">Cykl RKO — 2 min</div>
-      <div class="cycle-row">
-        <button class="btn-cycle" id="btnCycle">▶</button>
-        <div>
-          <div class="cycle-digits" id="cycleDigits" aria-live="polite">02:00</div>
-          <div style="font-size:10px;color:var(--text2);margin-top:2px">czas cyklu</div>
-        </div>
-      </div>
-      <div class="cycle-bar-wrap"><div class="cycle-bar" id="cycleBar"></div></div>
-      <div style="font-size:11px;color:var(--text2)" id="hintCycle">przycisk lub <span class="kbd" id="kbdCycle">C</span> — start / reset</div>
-    </div>
-
+    <div class="m-pair m-pair-mc">
     <!-- METRONOM -->
     <div class="card card-metro">
       <div class="card-label">Metronom</div>
@@ -407,9 +507,26 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
             <button class="metro-bpm-btn"        id="btn120" onclick="setMetroBpm(120)">120</button>
           </div>
         </div>
+        <button class="m-only m-big m-metro-btn" id="mMetroBtn">WŁĄCZ</button>
       </div>
       <div style="font-size:11px;color:var(--text2)" id="hintMetro"><span class="kbd" id="kbdMetro">M</span> — start / stop</div>
     </div>
+
+    <!-- LICZNIK 2 MIN -->
+    <div class="card card-cycle">
+      <div class="card-label">Cykl RKO — 2 min</div>
+      <div class="cycle-row">
+        <button class="btn-cycle" id="btnCycle">▶</button>
+        <div>
+          <div class="cycle-digits" id="cycleDigits" aria-live="polite">02:00</div>
+          <div style="font-size:10px;color:var(--text2);margin-top:2px">czas cyklu</div>
+        </div>
+      </div>
+      <div class="cycle-bar-wrap"><div class="cycle-bar" id="cycleBar"></div></div>
+      <div class="m-only m-tip">dotknij licznik — start / reset</div>
+      <div style="font-size:11px;color:var(--text2)" id="hintCycle">przycisk lub <span class="kbd" id="kbdCycle">C</span> — start / reset</div>
+    </div>
+    </div><!-- /m-pair-mc -->
 
     <!-- SLOT -->
     <div class="card-slot">
@@ -421,17 +538,23 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
   <!-- PRAWA KOLUMNA -->
   <div class="right-col">
 
+    <div class="m-pair m-pair-ra">
     <!-- RKO -->
     <div class="card card-rko" id="cardRko">
       <div class="card-label">RKO</div>
       <div class="rko-idle" id="rkoIdle">
         Sesja nieaktywna — naciśnij <span class="kbd" id="kbdEnter">Enter</span> aby rozpocząć
       </div>
+      <button class="m-only m-big m-rko-btn" id="mRkoBtn">▶ ROZPOCZNIJ RKO</button>
       <div class="rko-active" id="rkoActive">
+        <div class="m-rko-l">
         <div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2)">Godzina rozpoczęcia</div>
         <div class="rko-start-time" id="rkoStartTime" aria-live="polite">--:--:--</div>
+        </div>
+        <div class="m-rko-r">
         <div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);margin-top:6px">Czas trwania</div>
         <div class="rko-elapsed" id="rkoElapsed" aria-live="polite">00:00</div>
+        </div>
       </div>
     </div>
 
@@ -442,21 +565,25 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
         <div class="aed-standby-txt">Wdroż AED</div>
         <div class="aed-hint" id="hintAed">Naciśnij <span class="kbd" id="kbdAed">/</span> aby zatwierdzić wdrożenie</div>
       </div>
+      <button class="m-only m-big warn m-aed-btn" id="mAedBtn">⚡ WDRÓŻ AED</button>
       <div class="aed-deployed">
         <div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2)">Wdrożone</div>
         <div class="aed-time" id="aedTime" aria-live="polite">--:--:--</div>
       </div>
     </div>
+    </div><!-- /m-pair-ra -->
 
     <!-- DEFIBRYLACJA -->
     <div class="card card-defib">
       <div class="card-label">Defibrylacja</div>
+      <button class="m-only m-big m-defib-btn" id="mDefibBtn">+ WYŁADOWANIE</button>
       <div class="defib-scroll" id="defibList">
         <div class="defib-empty" id="defibEmpty">Brak defibrylacji</div>
       </div>
     </div>
 
   </div><!-- /right-col -->
+
 
 </div><!-- /main -->
 
@@ -467,6 +594,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
 <div class="toast" id="toast"></div>
 
 <!-- MODAL USTAWIEŃ -->
+<style>
+.toggle-lbl{display:inline-flex;align-items:center;cursor:pointer;user-select:none}
+.toggle-track{display:inline-block;width:36px;height:20px;border-radius:10px;background:var(--border);position:relative;transition:background .2s;flex-shrink:0}
+.toggle-thumb{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .18s}
+.toggle-lbl input{position:absolute;opacity:0;width:0;height:0}
+.toggle-lbl input:checked ~ .toggle-track{background:var(--accent)}
+.toggle-lbl input:checked ~ .toggle-track .toggle-thumb{left:18px}
+</style>
 <div class="modal-overlay" id="modalSettings">
   <div class="modal">
     <div class="modal-hdr">
@@ -483,6 +618,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
         <span class="vol-lbl">Metronom</span>
         <input type="range" id="volMetro" min="0" max="100" value="20" step="1">
         <span class="vol-val" id="volMetroVal">20%</span>
+      </div>
+      <div class="vol-row" style="margin-top:8px">
+        <span class="vol-lbl">Piknięcie po 10 s</span>
+        <label class="toggle-lbl">
+          <input type="checkbox" id="chkStoperBeep" checked>
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+        <span class="vol-val" id="beepStatus">Wł.</span>
       </div>
     </div>
     <div class="modal-ftr">
@@ -519,7 +662,7 @@ const DEFAULT_BINDS={
 
 /* ═══ STAN ════════════════════════════════════════════════════ */
 const S={
-  stoperRunning:false, stoperStart:0, stoperElapsed:0, stoperRaf:null,
+  stoperRunning:false, stoperStart:0, stoperElapsed:0, stoperRaf:null, stoperBeep:true,
   rkoActive:false, rkoStartTime:null, rkoRaf:null,
   defibCount:0,
   aedDone:false,
@@ -555,7 +698,7 @@ function stoperTick(){
   if(!S.stoperRunning)return;
   const el=performance.now()-S.stoperStart;
   stoperRender(el);
-  if(el>=STOPER_MS){S.stoperRunning=false;stoperRender(STOPER_MS);return;}
+  if(el>=STOPER_MS){S.stoperRunning=false;stoperRender(STOPER_MS);stoperBeep();return;}
   S.stoperRaf=requestAnimationFrame(stoperTick);
 }
 function stoperToggle(){
@@ -567,6 +710,24 @@ function stoperToggle(){
     S.stoperElapsed=performance.now()-S.stoperStart;
     S.stoperRunning=false;stoperRender(S.stoperElapsed);
   }
+}
+function stoperBeep(){
+  if(!S.stoperBeep)return;
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    /* Miękki dzwonek (triangle) — C5 + G5, zupełnie inny charakter niż klik metronomu */
+    const t=ctx.currentTime;
+    /* Pojedynczy ping — A5 (880 Hz), fala trójkątna, miękkie wygasanie */
+    const g=ctx.createGain();
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(0.30,t+0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.70);
+    g.connect(ctx.destination);
+    const o=ctx.createOscillator();o.type='triangle';
+    o.frequency.setValueAtTime(880,t);
+    o.connect(g);o.start(t);o.stop(t+0.72);
+    setTimeout(()=>ctx.close(),900);
+  }catch(e){}
 }
 function stoperReset(){cancelAnimationFrame(S.stoperRaf);S.stoperRunning=false;S.stoperElapsed=0;stoperRender(0);}
 
@@ -624,7 +785,7 @@ function metroBeat(when){
   setTimeout(()=>{$dot.classList.add('beat');setTimeout(()=>$dot.classList.remove('beat'),120);},delay);
 }
 function setMetroBpm(bpm){
-  S.metroBpm=bpm;
+  S.metroBpm=bpm;localStorage.setItem('pd_metro_bpm',bpm);
   document.getElementById('metroBpmDisplay').textContent=bpm;
   document.getElementById('btn100').classList.toggle('active',bpm===100);
   document.getElementById('btn110').classList.toggle('active',bpm===110);
@@ -693,7 +854,7 @@ function resetAll(){
 function applyTheme(t){
   S.theme=t;document.documentElement.dataset.theme=t==='light'?'light':'';
   localStorage.setItem('pd_theme',t);
-  document.getElementById('btnTheme').textContent=t==='light'?'◑ Motyw':'◐ Motyw';
+  document.getElementById('btnTheme').innerHTML=(t==='light'?'◑':'◐')+'<span class="m-txt"> Motyw</span>';
 }
 function toggleTheme(){applyTheme(S.theme==='dark'?'light':'dark');}
 document.getElementById('btnTheme').addEventListener('click',toggleTheme);
@@ -810,6 +971,11 @@ $modalSettings.addEventListener('click',e=>{if(e.target===$modalSettings)closeSe
 
 const $vol=document.getElementById('volMetro');const $volVal=document.getElementById('volMetroVal');
 $vol.addEventListener('input',()=>{S.metroVol=$vol.value/100;$volVal.textContent=$vol.value+'%';localStorage.setItem('pd_metro_vol',$vol.value);});
+document.getElementById('chkStoperBeep').addEventListener('change',function(){
+  S.stoperBeep=this.checked;
+  localStorage.setItem('pd_stoper_beep',this.checked?'1':'0');
+  document.getElementById('beepStatus').textContent=this.checked?'Wł.':'Wył.';
+});
 
 /* ═══ MODAL POTWIERDZENIA ════════════════════════════════════ */
 const $modalConfirm=document.getElementById('modalConfirm');
@@ -826,12 +992,57 @@ window.addEventListener('beforeunload',function(e){
   }
 });
 
+/* ═══ STEROWANIE DOTYKOWE (wersja mobilna) ════════════════════ */
+(function mobileUI(){
+  const $=id=>document.getElementById(id);
+  const tap=(id,fn)=>$(id).addEventListener('click',e=>{e.preventDefault();fn();$(id).blur();});
+
+  /* przyciski mobilne */
+  tap('mRkoBtn',()=>{if(!S.rkoActive)rkoStart();});
+  tap('mAedBtn',aedDeploy);
+  tap('mDefibBtn',defibAdd);
+  tap('mMetroBtn',metroToggle);
+  tap('mResetBtn',()=>{$('modalConfirm').classList.add('open');S.confirmOpen=true;});
+
+  /* stoper — cały kafelek jest przyciskiem */
+  const isM=()=>matchMedia('(max-width:768px)').matches;
+  document.querySelector('.card-stoper').addEventListener('click',e=>{
+    if(!isM()||e.target.closest('button'))return;
+    stoperToggle();
+  });
+  /* cykl — cały kafelek jest przyciskiem */
+  document.querySelector('.card-cycle').addEventListener('click',e=>{
+    if(!isM()||e.target.closest('button'))return;
+    cycleToggle();
+  });
+
+  /* synchronizacja etykiet metronomu (działa też po klawiszach) */
+  const mb=$('mMetroBtn');
+  const setT=(el,t)=>{if(el&&el.textContent!==t)el.textContent=t;};
+  function sync(){
+    if(mb){setT(mb,S.metroActive?'■ WYŁĄCZ':'▶ WŁĄCZ');mb.classList.toggle('on',S.metroActive);}
+    /* wizualne oznaczenie aktywnego cyklu */
+    const cc=document.querySelector('.card-cycle');
+    if(cc)cc.classList.toggle('m-active',S.cycleRunning);
+    requestAnimationFrame(sync);
+  }
+  sync();
+})();
+
 /* ═══ INIT ════════════════════════════════════════════════════ */
 (function init(){
   loadBinds();
   applyTheme(localStorage.getItem('pd_theme')||'dark');
   const sv=localStorage.getItem('pd_metro_vol');
   if(sv!==null){$vol.value=sv;S.metroVol=sv/100;$volVal.textContent=sv+'%';}
+  /* wczytaj toggle piknięcia */
+  const sb=localStorage.getItem('pd_stoper_beep');
+  S.stoperBeep=(sb===null)?true:(sb==='1');
+  const $chk=document.getElementById('chkStoperBeep');
+  if($chk){$chk.checked=S.stoperBeep;document.getElementById('beepStatus').textContent=S.stoperBeep?'Wł.':'Wył.';}
+  /* wczytaj BPM metronomu */
+  const sbpm=localStorage.getItem('pd_metro_bpm');
+  if(sbpm)setMetroBpm(parseInt(sbpm,10));
   renderHints();
   stoperRender(0);
 })();
