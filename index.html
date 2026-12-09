@@ -855,10 +855,46 @@ function handleEnter(){S.rkoActive?defibAdd():rkoStart();}
 
 /* ═══ METRONOM ════════════════════════════════════════════════ */
 const $dot=document.getElementById('metroDot');
+
+/* ── iOS silent-mode fix ─────────────────────────────────────
+   Web Audio idzie przez kanał "ambient" (wyciszany przełącznikiem).
+   Podpinamy pusty, zapętlony <audio> z srcObject ze strumienia
+   wygenerowanego w AudioContext — iOS traktuje go jak muzykę
+   i przestaje wyciszać cały kontekst. */
+let _iosSilentNode=null;
+function _iosUnlock(ctx){
+  if(_iosSilentNode)return;
+  try{
+    const buf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);// 1 s ciszy
+    const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;
+    const gain=ctx.createGain();gain.gain.value=0.001;// praktycznie niesłyszalny
+    src.connect(gain);gain.connect(ctx.destination);src.start(0);
+    _iosSilentNode=src;
+  }catch(e){}
+}
+
+/* ── Wake Lock — zapobiega wygaszeniu ekranu gdy metronom gra ── */
+let _wakeLock=null;
+async function _wakeLockAcquire(){
+  if(!('wakeLock' in navigator)||_wakeLock)return;
+  try{_wakeLock=await navigator.wakeLock.request('screen');}catch(e){}
+}
+async function _wakeLockRelease(){
+  if(!_wakeLock)return;
+  try{await _wakeLock.release();}catch(e){}
+  _wakeLock=null;
+}
+// Jeśli system zwolnił blokadę (np. zmiana zakładki), przywróć gdy metronom gra
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&S.metroActive)_wakeLockAcquire();
+});
+
 function getAudioCtx(){
-  if(!S.metroCtx)S.metroCtx=new(window.AudioContext||window.webkitAudioContext)();
-  /* iOS Safari zawiesza kontekst — wznawiamy przy każdej akcji dźwiękowej */
+  if(!S.metroCtx){
+    S.metroCtx=new(window.AudioContext||window.webkitAudioContext)();
+  }
   if(S.metroCtx.state==='suspended')S.metroCtx.resume();
+  _iosUnlock(S.metroCtx);
   return S.metroCtx;
 }
 function metroCtx(){return getAudioCtx();}
@@ -884,8 +920,8 @@ function metroSchedule(){
   while(S.metroNext<ctx.currentTime+la){metroBeat(S.metroNext);S.metroNext+=iv;}
   S.metroTimer=setTimeout(metroSchedule,50);
 }
-function metroStart(){const ctx=metroCtx();if(ctx.state==='suspended')ctx.resume();S.metroNext=ctx.currentTime+0.05;S.metroActive=true;$dot.classList.add('active');metroSchedule();}
-function metroStop(){S.metroActive=false;clearTimeout(S.metroTimer);$dot.classList.remove('active','beat');}
+function metroStart(){const ctx=metroCtx();if(ctx.state==='suspended')ctx.resume();S.metroNext=ctx.currentTime+0.05;S.metroActive=true;$dot.classList.add('active');metroSchedule();_wakeLockAcquire();}
+function metroStop(){S.metroActive=false;clearTimeout(S.metroTimer);$dot.classList.remove('active','beat');_wakeLockRelease();}
 function metroToggle(){S.metroActive?metroStop():metroStart();}
 
 /* ═══ LICZNIK 2 MIN ══════════════════════════════════════════ */
