@@ -422,7 +422,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
 
   /* defibrylacja */
   .m-defib-btn{min-height:50px;flex:0 0 auto}
-  #defibList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-content:end}
+  #defibList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-content:start}
   .defib-empty{grid-column:1/-1}
   .defib-entry{padding:6px 8px;gap:8px;justify-content:flex-start}
   .defib-nr{min-width:26px;height:26px;font-size:12px}
@@ -1051,6 +1051,19 @@ window.addEventListener('beforeunload',function(e){
   if(sbpm)setMetroBpm(parseInt(sbpm,10));
   renderHints();
   stoperRender(0);
+
+// Blokada pull-to-refresh na telefonach
+(function(){
+  var startY=0;
+  document.addEventListener('touchstart',function(e){startY=e.touches[0].clientY;},{passive:true});
+  document.addEventListener('touchmove',function(e){
+    var dy=e.touches[0].clientY-startY;
+    // blokuj tylko gdy scroll strony jest na górze i przeciągamy w dół
+    if(dy>0 && (window.scrollY||document.documentElement.scrollTop)===0){
+      e.preventDefault();
+    }
+  },{passive:false});
+})();
 })();
 </script>
 </body>
